@@ -1,0 +1,2228 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InkFrame AI Studio — Unlimited Voice, Audio-to-Video & Reference Video Engine</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+          },
+          colors: {
+            studio: {
+              bg: '#0b0d12',
+              panel: '#13161f',
+              card: '#1a1e29',
+              border: '#262b3b',
+              accent: '#e06c53',
+              indigo: '#6366f1',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #13161f; }
+    ::-webkit-scrollbar-thumb { background: #2d3347; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #434c69; }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      background: transparent;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 5px;
+      background: #262b3b;
+      border-radius: 9999px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 14px;
+      width: 14px;
+      border-radius: 50%;
+      background: #e06c53;
+      margin-top: -4.5px;
+      cursor: pointer;
+      box-shadow: 0 0 0 2px #13161f;
+    }
+  </style>
+</head>
+<body class="bg-studio-bg text-slate-200 font-sans antialiased selection:bg-studio-accent selection:text-white overflow-x-hidden lg:overflow-hidden flex flex-col min-h-screen lg:h-screen">
+
+  <!-- TOP STUDIO HEADER -->
+  <header class="h-14 bg-studio-panel border-b border-studio-border px-4 flex items-center justify-between shrink-0 z-20 gap-2">
+    <div class="flex items-center gap-3 shrink-0">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-studio-accent to-indigo-500 flex items-center justify-center shadow-lg shadow-studio-accent/20">
+        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-display font-bold text-sm sm:text-base tracking-tight text-white">InkFrame AI Studio</h1>
+          <span class="hidden sm:inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            Unlimited Edition
+          </span>
+        </div>
+        <p class="text-[11px] text-slate-400 hidden xl:block">Editorial Graphic-Novel Engine • All-Country Voices • Zero Subtitles</p>
+      </div>
+    </div>
+
+    <!-- THREE CORE MODE SWITCHER TABS -->
+    <nav class="flex items-center bg-studio-bg p-1 rounded-xl border border-studio-border overflow-x-auto max-w-full">
+      <button onclick="switchStudioMode('voice')" id="modeBtn-voice" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition bg-studio-card text-white shadow">
+        <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+        </svg>
+        <span>1. AI Voice Studio</span>
+      </button>
+      <button onclick="switchStudioMode('audio2vid')" id="modeBtn-audio2vid" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition text-slate-400 hover:text-white">
+        <svg class="w-3.5 h-3.5 text-studio-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z" />
+        </svg>
+        <span>2. Audio-to-Video</span>
+      </button>
+      <button onclick="switchStudioMode('ref2vid')" id="modeBtn-ref2vid" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition text-slate-400 hover:text-white">
+        <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+        </svg>
+        <span>3. Reference Video-to-Video</span>
+      </button>
+    </nav>
+
+    <!-- RIGHT CONTROLS: ASPECT RATIO & UNLIMITED EXPORT -->
+    <div class="flex items-center gap-2 shrink-0">
+      <div class="hidden md:flex items-center bg-studio-bg p-1 rounded-xl border border-studio-border">
+        <button id="btnAspect169" onclick="setAspectRatio('16:9')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-studio-card text-white transition">16:9</button>
+        <button id="btnAspect916" onclick="setAspectRatio('9:16')" class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">9:16</button>
+      </div>
+      <button onclick="showStyleModal()" class="hidden sm:flex px-3 py-1.5 rounded-lg bg-studio-card hover:bg-slate-800 border border-studio-border text-xs font-medium text-slate-300 items-center gap-1.5 transition">
+        <span class="w-2 h-2 rounded-full bg-studio-accent"></span>
+        <span>Art Style</span>
+      </button>
+      <button id="btnExport" onclick="startVideoExport()" class="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-studio-accent to-orange-500 hover:brightness-110 text-white text-xs font-semibold shadow-lg shadow-studio-accent/25 flex items-center gap-1.5 transition">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+        </svg>
+        <span>Export Video</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+    <!-- LEFT STUDIO PANEL -->
+    <aside class="w-full lg:w-[420px] xl:w-[445px] bg-studio-panel border-b lg:border-b-0 lg:border-r border-studio-border flex flex-col shrink-0 lg:h-full overflow-y-auto p-4 space-y-4">
+
+      <!-- =============================================================== -->
+      <!-- MODE 1: ELEVENLABS-STYLE MULTILINGUAL AI VOICE STUDIO           -->
+      <!-- =============================================================== -->
+      <div id="view-voice" class="space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">ElevenLabs-Grade Neural Voice Engine</span>
+            <h2 class="text-base font-bold text-white">Multilingual AI Voice Studio</h2>
+          </div>
+          <button onclick="generateLanguageScript()" class="px-2.5 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-xs font-semibold text-indigo-300 transition">
+            AI Write Script
+          </button>
+        </div>
+
+        <!-- Global All-Country Language Selector (38+ World Languages) -->
+        <div class="bg-studio-card border border-studio-border rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="globalLanguageSelect" class="text-xs font-semibold text-white flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Country & Language (38+ World Languages)</span>
+            </label>
+            <span id="nativeVoiceStatus" class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">38 Languages</span>
+          </div>
+          <select id="globalLanguageSelect" onchange="handleLanguageChange()" class="w-full bg-studio-bg border border-studio-border focus:border-studio-accent rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none">
+            <option value="en-US">United States — English (US)</option>
+            <option value="en-GB">United Kingdom — English (UK)</option>
+            <option value="en-AU">Australia — English (AU)</option>
+            <option value="en-CA">Canada — English (CA)</option>
+            <option value="ur-PK">Pakistan — Urdu (اردو)</option>
+            <option value="hi-IN">India — Hindi (हिन्दी)</option>
+            <option value="ar-SA">Saudi Arabia — Arabic (العربية)</option>
+            <option value="ar-AE">United Arab Emirates — Arabic (UAE)</option>
+            <option value="tr-TR">Turkey — Turkish (Türkçe)</option>
+            <option value="es-ES">Spain — Spanish (Español)</option>
+            <option value="es-MX">Mexico — Spanish (Latinoamérica)</option>
+            <option value="fr-FR">France — French (Français)</option>
+            <option value="de-DE">Germany — German (Deutsch)</option>
+            <option value="pt-BR">Brazil — Portuguese (Português)</option>
+            <option value="pt-PT">Portugal — Portuguese (Europeu)</option>
+            <option value="it-IT">Italy — Italian (Italiano)</option>
+            <option value="ru-RU">Russia — Russian (Русский)</option>
+            <option value="zh-CN">China — Mandarin Chinese (简体中文)</option>
+            <option value="zh-TW">Taiwan — Traditional Chinese (繁體中文)</option>
+            <option value="ja-JP">Japan — Japanese (日本語)</option>
+            <option value="ko-KR">South Korea — Korean (한국어)</option>
+            <option value="bn-BD">Bangladesh — Bengali (বাংলা)</option>
+            <option value="pa-IN">Punjab — Punjabi (ਪੰਜਾਬੀ)</option>
+            <option value="fa-IR">Iran — Persian / Farsi (فارسی)</option>
+            <option value="id-ID">Indonesia — Indonesian (Bahasa Indonesia)</option>
+            <option value="ms-MY">Malaysia — Malay (Bahasa Melayu)</option>
+            <option value="th-TH">Thailand — Thai (ไทย)</option>
+            <option value="vi-VN">Vietnam — Vietnamese (Tiếng Việt)</option>
+            <option value="pl-PL">Poland — Polish (Polski)</option>
+            <option value="nl-NL">Netherlands — Dutch (Nederlands)</option>
+            <option value="sv-SE">Sweden — Swedish (Svenska)</option>
+            <option value="no-NO">Norway — Norwegian (Norsk)</option>
+            <option value="da-DK">Denmark — Danish (Dansk)</option>
+            <option value="fi-FI">Finland — Finnish (Suomi)</option>
+            <option value="el-GR">Greece — Greek (Ελληνικά)</option>
+            <option value="he-IL">Israel — Hebrew (עברית)</option>
+            <option value="uk-UA">Ukraine — Ukrainian (Українська)</option>
+            <option value="sw-KE">Kenya / Tanzania — Swahili (Kiswahili)</option>
+          </select>
+        </div>
+
+        <!-- ElevenLabs-Style Voice Persona Selector -->
+        <div class="space-y-2">
+          <label class="block text-xs font-semibold text-slate-300">Voice Persona (Multilingual v2 Model)</label>
+          <div class="grid grid-cols-1 gap-2" id="voiceProfilesList">
+            <button onclick="selectVoiceProfile('marcus')" id="voiceCard-marcus" class="voice-card text-left p-2.5 rounded-xl border-2 border-studio-accent bg-studio-card flex items-center justify-between transition">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-xs font-bold text-amber-300">M</div>
+                <div>
+                  <div class="text-xs font-bold text-white">Marcus — Deep Documentary Narrator</div>
+                  <div class="text-[10px] text-slate-400">Authoritative • Warm Baritone • Multilingual</div>
+                </div>
+              </div>
+              <span class="voice-badge text-[10px] font-semibold text-studio-accent">Selected</span>
+            </button>
+
+            <button onclick="selectVoiceProfile('elena')" id="voiceCard-elena" class="voice-card text-left p-2.5 rounded-xl border border-studio-border bg-studio-card/40 hover:bg-studio-card flex items-center justify-between transition">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-xs font-bold text-rose-300">E</div>
+                <div>
+                  <div class="text-xs font-bold text-white">Elena — Expressive Storyteller</div>
+                  <div class="text-[10px] text-slate-400">Intimate • Natural Emotion • Multilingual</div>
+                </div>
+              </div>
+              <span class="voice-badge text-[10px] font-semibold text-studio-accent hidden">Selected</span>
+            </button>
+
+            <button onclick="selectVoiceProfile('julian')" id="voiceCard-julian" class="voice-card text-left p-2.5 rounded-xl border border-studio-border bg-studio-card/40 hover:bg-studio-card flex items-center justify-between transition">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-xs font-bold text-indigo-300">J</div>
+                <div>
+                  <div class="text-xs font-bold text-white">Julian — Dramatic Cinema Voice</div>
+                  <div class="text-[10px] text-slate-400">Trailer Resonance • Intense • Multilingual</div>
+                </div>
+              </div>
+              <span class="voice-badge text-[10px] font-semibold text-studio-accent hidden">Selected</span>
+            </button>
+
+            <button onclick="selectVoiceProfile('aria')" id="voiceCard-aria" class="voice-card text-left p-2.5 rounded-xl border border-studio-border bg-studio-card/40 hover:bg-studio-card flex items-center justify-between transition">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-xs font-bold text-emerald-300">A</div>
+                <div>
+                  <div class="text-xs font-bold text-white">Aria — Crisp Editorial Creator</div>
+                  <div class="text-[10px] text-slate-400">Clear Diction • YouTube & Essay • Multilingual</div>
+                </div>
+              </div>
+              <span class="voice-badge text-[10px] font-semibold text-studio-accent hidden">Selected</span>
+            </button>
+
+            <button onclick="selectVoiceProfile('nova')" id="voiceCard-nova" class="voice-card text-left p-2.5 rounded-xl border border-studio-border bg-studio-card/40 hover:bg-studio-card flex items-center justify-between transition">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-xs font-bold text-cyan-300">N</div>
+                <div>
+                  <div class="text-xs font-bold text-white">Nova — Calm Broadcast Anchor</div>
+                  <div class="text-[10px] text-slate-400">Balanced • Studio Neutral • Multilingual</div>
+                </div>
+              </div>
+              <span class="voice-badge text-[10px] font-semibold text-studio-accent hidden">Selected</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ElevenLabs-Style Fine-Tuning Controls -->
+        <div class="bg-studio-card rounded-xl p-3.5 border border-studio-border space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-slate-300">Stability</span>
+            <div class="flex items-center gap-2">
+              <input type="range" id="voiceStability" min="0" max="100" value="75" oninput="document.getElementById('valStability').textContent=this.value+'%'" class="w-28">
+              <span id="valStability" class="text-[11px] font-mono text-slate-400 w-9 text-right">75%</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-slate-300">Clarity + Similarity</span>
+            <div class="flex items-center gap-2">
+              <input type="range" id="voiceClarity" min="0" max="100" value="88" oninput="document.getElementById('valClarity').textContent=this.value+'%'" class="w-28">
+              <span id="valClarity" class="text-[11px] font-mono text-slate-400 w-9 text-right">88%</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-slate-300">Style Exaggeration</span>
+            <div class="flex items-center gap-2">
+              <input type="range" id="voiceStyleExag" min="0" max="100" value="40" oninput="document.getElementById('valStyleExag').textContent=this.value+'%'" class="w-28">
+              <span id="valStyleExag" class="text-[11px] font-mono text-slate-400 w-9 text-right">40%</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-slate-300">Speaking Speed</span>
+            <div class="flex items-center gap-2">
+              <input type="range" id="voiceSpeed" min="0.6" max="1.5" step="0.05" value="0.95" oninput="document.getElementById('valSpeed').textContent=this.value+'x'" class="w-28">
+              <span id="valSpeed" class="text-[11px] font-mono text-slate-400 w-9 text-right">0.95x</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-slate-300">Vocal Pitch</span>
+            <div class="flex items-center gap-2">
+              <input type="range" id="voicePitch" min="0.7" max="1.3" step="0.05" value="0.88" oninput="document.getElementById('valPitch').textContent=this.value" class="w-28">
+              <span id="valPitch" class="text-[11px] font-mono text-slate-400 w-9 text-right">0.88</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Unlimited Script Input -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold text-slate-300">Voiceover Script (Any Language • Unlimited)</label>
+            <span id="scriptCharCount" class="text-[10px] font-mono text-emerald-400">245 chars • Unlimited</span>
+          </div>
+          <textarea id="voiceScriptInput" rows="5" oninput="updateScriptCharCount()"
+            class="w-full bg-studio-bg border border-studio-border focus:border-studio-accent rounded-xl p-3 text-xs text-slate-100 leading-relaxed focus:outline-none"
+            placeholder="Enter unlimited script in any country language...">Rain tapped steadily against the studio window as the clock struck midnight. Across the desk lay a single unfinished sketch, waiting for a voice to bring its quiet world to life. Every line drawn in ink carries a story waiting to be told.</textarea>
+        </div>
+
+        <!-- Live Voice Synthesizer & Stop Controls -->
+        <div class="bg-studio-bg border border-studio-border rounded-xl p-2.5 flex items-center gap-2">
+          <button onclick="previewVoiceover()" id="btnVoicePreview" class="px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 shrink-0 transition">
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <span id="voicePreviewLabel">Generate & Speak</span>
+          </button>
+          <button onclick="stopVoiceover()" title="Stop Voice" class="p-2 rounded-lg bg-studio-card hover:bg-slate-800 border border-studio-border text-slate-300 hover:text-white shrink-0 transition">
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>
+          </button>
+          <canvas id="voiceMiniWave" class="flex-1 h-8 block"></canvas>
+        </div>
+
+        <!-- Download Audio & Route Directly to Video Generator -->
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button onclick="downloadGeneratedWav()" class="py-2.5 px-3 rounded-xl bg-studio-card hover:bg-slate-800 border border-studio-border text-xs font-semibold text-white flex items-center justify-center gap-1.5 transition">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Download WAV</span>
+          </button>
+          <button onclick="sendVoiceoverToVideo()" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-indigo-500 to-studio-accent hover:brightness-110 text-xs font-bold text-white flex items-center justify-center gap-1.5 shadow-lg shadow-studio-accent/20 transition">
+            <span>Send to Video</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- =============================================================== -->
+      <!-- MODE 2: UNLIMITED AUDIO-TO-VIDEO GENERATOR                      -->
+      <!-- =============================================================== -->
+      <div id="view-audio2vid" class="hidden space-y-4">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-studio-accent">Unlimited Duration • All Languages</span>
+          <h2 class="text-base font-bold text-white">Audio-to-Video Generator</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Upload an audio track of any length or language. Scenes auto-pace and lip-sync with zero subtitles.</p>
+        </div>
+
+        <!-- Audio Source Upload Box -->
+        <div class="bg-studio-card border border-studio-border rounded-xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-white">Voiceover Audio Track</span>
+            <span id="a2vAudioBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">Unlimited Length</span>
+          </div>
+
+          <label class="flex flex-col items-center justify-center border-2 border-dashed border-studio-border hover:border-studio-accent/70 rounded-xl p-4 cursor-pointer bg-studio-bg/60 transition group">
+            <svg class="w-7 h-7 text-slate-400 group-hover:text-studio-accent mb-1.5 transition" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z" />
+            </svg>
+            <span id="a2vFileName" class="text-xs font-semibold text-slate-200 text-center">Upload Any Audio File (MP3, WAV, OGG, M4A)</span>
+            <span class="text-[10px] text-slate-500 mt-0.5">No file size or duration limits • All country languages</span>
+            <input type="file" accept="audio/*" onchange="handleAudioUpload(event)" class="hidden">
+          </label>
+        </div>
+
+        <!-- Visual Direction & Atmosphere -->
+        <div class="bg-studio-card border border-studio-border rounded-xl p-3.5 space-y-3">
+          <h3 class="text-xs font-semibold text-white">Editorial Graphic-Novel Direction</h3>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Story Atmosphere</label>
+              <select id="a2vMood" class="w-full bg-studio-bg border border-studio-border rounded-lg px-2.5 py-2 text-xs text-slate-200 focus:outline-none">
+                <option value="cinematic">Midnight Drama</option>
+                <option value="investigative">Editorial Essay</option>
+                <option value="inspiring">Golden Hour Hope</option>
+                <option value="noir">Rainy Detective Noir</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Scene Cut Rhythm</label>
+              <select id="a2vPacing" class="w-full bg-studio-bg border border-studio-border rounded-lg px-2.5 py-2 text-xs text-slate-200 focus:outline-none">
+                <option value="dynamic">Dynamic (~3.5s / panel)</option>
+                <option value="relaxed">Cinematic (~5.5s / panel)</option>
+                <option value="fast">Fast Cuts (~2.2s / panel)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-xs text-slate-400">Ink Outline Weight</span>
+            <div class="flex items-center gap-2">
+              <input type="range" id="inkWeight" min="1" max="4" step="0.5" value="2.2" oninput="document.getElementById('inkWeightVal').textContent=this.value; renderCurrentFrame();" class="w-28">
+              <span id="inkWeightVal" class="text-[11px] font-mono text-slate-300 w-7">2.2</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-slate-400">Graphic-Novel Panel Border</span>
+            <input type="checkbox" id="togglePanelFrame" checked onchange="renderCurrentFrame()" class="w-4 h-4 accent-studio-accent rounded cursor-pointer">
+          </div>
+        </div>
+
+        <!-- Generate Video Action Button -->
+        <button onclick="generateVideoFromAudio()" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-studio-accent hover:brightness-110 text-white text-xs font-bold shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+          </svg>
+          <span>Generate Unlimited Clean Video</span>
+        </button>
+
+        <!-- Auto-Generated Storyboard Panels -->
+        <div class="space-y-2 pt-1">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-300">Storyboard Panels (Unlimited)</span>
+            <button onclick="addScene()" class="text-[11px] text-studio-accent hover:underline font-semibold">+ Add Panel</button>
+          </div>
+          <div id="scenesList" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- =============================================================== -->
+      <!-- MODE 3: UNLIMITED REFERENCE VIDEO-TO-OWN VIDEO                  -->
+      <!-- =============================================================== -->
+      <div id="view-ref2vid" class="hidden space-y-4">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Unlimited Video & Audio Replication</span>
+          <h2 class="text-base font-bold text-white">Reference Video-to-Own Video</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Upload any reference video and custom audio in any language. Replicates pacing and motion with zero subtitles.</p>
+        </div>
+
+        <!-- Step 1: Upload Reference Video -->
+        <div class="bg-studio-card border border-studio-border rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-white">1. Reference Video (Any Length / Size)</span>
+            <span id="refVidBadge" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400">Unlimited</span>
+          </div>
+          <label class="flex flex-col items-center justify-center border-2 border-dashed border-studio-border hover:border-emerald-400/70 rounded-xl p-3.5 cursor-pointer bg-studio-bg/60 transition group">
+            <svg class="w-6 h-6 text-slate-400 group-hover:text-emerald-400 mb-1 transition" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span id="refVidFileName" class="text-xs font-semibold text-slate-200 text-center">Upload Reference Video (MP4, WebM, MOV)</span>
+            <span class="text-[10px] text-slate-500 mt-0.5">Extracts cut timing, camera cadence & visual rhythm</span>
+            <input type="file" accept="video/*" onchange="handleReferenceVideoUpload(event)" class="hidden">
+          </label>
+        </div>
+
+        <!-- Step 2: Upload Own Audio -->
+        <div class="bg-studio-card border border-studio-border rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-white">2. Your Custom Audio (Any Country Language)</span>
+            <span id="refAudioBadge" class="text-[10px] px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300">Auto-Synced</span>
+          </div>
+          <label class="flex items-center justify-between border border-studio-border hover:border-studio-accent rounded-xl px-3 py-2.5 cursor-pointer bg-studio-bg/60 transition">
+            <span id="refAudioFileName" class="text-xs text-slate-200 truncate">Upload Audio File (or use AI Voice Studio)</span>
+            <span class="text-[11px] font-semibold text-studio-accent shrink-0 ml-2">Browse</span>
+            <input type="file" accept="audio/*" onchange="handleAudioUpload(event)" class="hidden">
+          </label>
+        </div>
+
+        <!-- Step 3: Output Mode -->
+        <div class="bg-studio-card border border-studio-border rounded-xl p-3.5 space-y-2.5">
+          <label class="block text-xs font-semibold text-white">3. Output Transformation Style</label>
+          <select id="refTransformMode" onchange="renderCurrentFrame()" class="w-full bg-studio-bg border border-studio-border rounded-lg px-2.5 py-2 text-xs text-slate-200 focus:outline-none">
+            <option value="graphic-novel-restyle">Transform into Editorial Graphic-Novel + New Audio</option>
+            <option value="replicate-video">Replicate Reference Video Visuals + New Audio</option>
+          </select>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            Replaces original audio completely, matches cuts and duration to your unlimited audio track, and renders with zero subtitles.
+          </p>
+        </div>
+
+        <button onclick="runReferenceVideoSync()" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:brightness-110 text-white text-xs font-bold shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Recreate Video with My Audio</span>
+        </button>
+      </div>
+
+    </aside>
+
+    <!-- CENTER & BOTTOM AREA: CLEAN VIDEO STAGE + MULTI-TRACK TIMELINE -->
+    <main class="flex-1 flex flex-col bg-studio-bg overflow-hidden min-h-[460px]">
+
+      <!-- LIVE CLEAN CANVAS PREVIEW STAGE -->
+      <div class="flex-1 relative flex flex-col items-center justify-center p-3 sm:p-4 overflow-hidden bg-[radial-gradient(#1f2433_1px,transparent_1px)] [background-size:18px_18px]">
+        
+        <!-- Top Canvas Metadata Bar -->
+        <div class="w-full max-w-4xl flex items-center justify-between mb-2 px-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-studio-panel/90 border border-studio-border text-[11px] font-medium text-slate-300">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span id="stageModeLabel">AI Voice Studio • Live Lip-Sync Preview</span>
+            </span>
+            <span id="stageSceneBadge" class="px-2.5 py-1 rounded-full bg-studio-panel/90 border border-studio-border text-[11px] text-slate-400">
+              Panel 1 / 5 • Medium Shot
+            </span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="flex md:hidden items-center bg-studio-panel p-0.5 rounded-lg border border-studio-border">
+              <button onclick="setAspectRatio('16:9')" class="px-2 py-0.5 rounded text-[10px] text-slate-300">16:9</button>
+              <button onclick="setAspectRatio('9:16')" class="px-2 py-0.5 rounded text-[10px] text-slate-300">9:16</button>
+            </div>
+            <span id="stageResBadge" class="text-[11px] font-mono text-slate-400 bg-studio-panel/80 px-2 py-0.5 rounded border border-studio-border">
+              1280 × 720 • No Subtitles
+            </span>
+          </div>
+        </div>
+
+        <!-- Video Preview Canvas Wrapper -->
+        <div id="canvasWrapper" class="relative w-full max-w-4xl aspect-video max-h-[50vh] bg-[#0f1117] rounded-xl overflow-hidden shadow-2xl shadow-black/80 border border-studio-border flex items-center justify-center">
+          <canvas id="studioCanvas" class="w-full h-full block"></canvas>
+        </div>
+
+        <!-- Playback Transport Bar -->
+        <div class="w-full max-w-4xl mt-2.5 bg-studio-panel border border-studio-border rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+          <div class="flex items-center gap-2">
+            <button onclick="restartPlayback()" title="Restart" class="p-2 rounded-lg hover:bg-studio-card text-slate-300 hover:text-white transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0019 16V8a1 1 0 00-1.6-.8l-5.333 4zM4.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0011 16V8a1 1 0 00-1.6-.8l-5.334 4z" />
+              </svg>
+            </button>
+            <button id="btnPlayPause" onclick="togglePlayPause()" class="px-4 py-1.5 rounded-lg bg-white text-studio-bg hover:bg-slate-200 font-bold text-xs flex items-center gap-1.5 shadow transition">
+              <svg id="iconPlay" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <svg id="iconPause" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              <span id="playLabel">Play</span>
+            </button>
+          </div>
+
+          <!-- Timeline Scrubber -->
+          <div class="flex-1 min-w-[160px] flex items-center gap-3">
+            <span id="timeCurrent" class="text-xs font-mono text-slate-300 w-12 text-right">00:00</span>
+            <input type="range" id="timelineScrubber" min="0" max="1000" value="0" oninput="handleScrub(this.value)" class="flex-1">
+            <span id="timeTotal" class="text-xs font-mono text-slate-400 w-12">00:20</span>
+          </div>
+
+          <!-- Live Lip-Sync Energy Indicator -->
+          <div class="hidden sm:flex items-center gap-1.5 text-[11px] text-slate-400">
+            <span>Lip-Sync:</span>
+            <span class="w-12 h-2 bg-studio-bg rounded-full overflow-hidden border border-studio-border inline-block">
+              <span id="lipSyncFill" class="block h-full bg-studio-accent w-1/5 transition-all duration-75"></span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM MULTI-TRACK TIMELINE -->
+      <div class="h-36 bg-studio-panel border-t border-studio-border flex flex-col shrink-0 select-none">
+        <div class="h-7 px-4 border-b border-studio-border flex items-center justify-between text-[11px] text-slate-400 bg-studio-bg/60">
+          <div class="flex items-center gap-3">
+            <span class="font-semibold text-slate-200">Multi-Track Studio Timeline</span>
+            <span class="hidden sm:inline text-slate-500">Clean Visuals • Synchronized Voiceover</span>
+          </div>
+          <span class="font-mono text-[10px]" id="timelineMeta">5 Panels • 00:20</span>
+        </div>
+
+        <div id="timelineContainer" onclick="handleTimelineClick(event)" class="relative flex-1 overflow-x-auto overflow-y-hidden p-2.5 space-y-2 cursor-pointer">
+          <!-- Playhead -->
+          <div id="timelinePlayhead" class="absolute top-0 bottom-0 w-0.5 bg-studio-accent z-20 pointer-events-none" style="left: 92px;">
+            <div class="w-3 h-3 -ml-[5px] bg-studio-accent rotate-45 shadow"></div>
+          </div>
+
+          <!-- Track 1: Visual Panels -->
+          <div class="flex items-center gap-2 h-11">
+            <div class="w-20 shrink-0 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Visuals</div>
+            <div id="trackScenes" class="flex-1 h-full flex gap-1.5 min-w-[500px]"></div>
+          </div>
+
+          <!-- Track 2: Voiceover Audio Waveform -->
+          <div class="flex items-center gap-2 h-10">
+            <div class="w-20 shrink-0 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Audio</div>
+            <div class="flex-1 h-full bg-studio-bg/90 rounded-lg border border-studio-border/80 relative overflow-hidden min-w-[500px] flex items-center px-1">
+              <canvas id="waveformCanvas" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- PROFESSIONAL CORPORATE FOOTER -->
+  <footer class="h-9 bg-studio-panel border-t border-studio-border px-4 flex items-center justify-between text-[11px] text-slate-400 shrink-0 z-20">
+    <span class="hidden sm:inline text-slate-500">InkFrame AI Studio • Unlimited Multilingual Animation & Voice Engine</span>
+    <span class="mx-auto sm:mx-0 font-semibold tracking-wide text-slate-200">
+      Powered by <span class="text-studio-accent font-bold">Rj Group</span> <span class="text-slate-500 mx-1.5">•</span> <span class="text-slate-400 font-normal">© 2026 All Rights Reserved</span>
+    </span>
+  </footer>
+
+  <!-- HIDDEN MEDIA ELEMENTS -->
+  <audio id="audioPlayer" crossorigin="anonymous"></audio>
+  <video id="refVideoElement" muted playsinline crossorigin="anonymous" class="hidden"></video>
+
+  <!-- MODAL: STYLE DNA INSPECTOR -->
+  <div id="styleModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-studio-panel border border-studio-border rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Editorial Graphic-Novel Visual DNA</h3>
+        <button onclick="closeStyleModal()" class="text-slate-400 hover:text-white p-1">✕</button>
+      </div>
+      <p class="text-xs text-slate-400">
+        Every frame rendered by InkFrame AI Studio enforces this illustration specification without text or subtitle clutter:
+      </p>
+      <textarea id="stylePromptCopy" readonly rows="3" class="w-full bg-studio-bg border border-studio-border rounded-xl p-3 text-xs font-mono text-amber-200 focus:outline-none">Editorial graphic-novel illustration, clean ink outlines, soft cel shading, realistic character proportions, expressive faces, story-bearing background</textarea>
+      <div class="flex items-center justify-end gap-2">
+        <span id="copyFeedback" class="text-xs text-emerald-400 hidden mr-auto">Copied to clipboard!</span>
+        <button onclick="copyStylePrompt()" class="px-4 py-2 rounded-lg bg-studio-accent hover:brightness-110 text-white text-xs font-semibold transition">
+          Copy Prompt
+        </button>
+        <button onclick="closeStyleModal()" class="px-4 py-2 rounded-lg bg-studio-card hover:bg-slate-800 text-slate-200 text-xs font-medium border border-studio-border">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: UNLIMITED VIDEO EXPORT PROGRESS -->
+  <div id="exportModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-studio-panel border border-studio-border rounded-2xl max-w-md w-full p-6 shadow-2xl text-center space-y-4">
+      <div class="w-12 h-12 rounded-full bg-studio-accent/20 border border-studio-accent/40 flex items-center justify-center mx-auto text-studio-accent animate-pulse">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" />
+        </svg>
+      </div>
+      <div>
+        <h3 class="text-base font-bold text-white">Exporting Unlimited Graphic-Novel Video...</h3>
+        <p id="exportStatusText" class="text-xs text-slate-400 mt-1">Chunked stream encoding • Clean visuals + synchronized audio</p>
+      </div>
+      <div class="w-full h-2.5 bg-studio-bg rounded-full overflow-hidden border border-studio-border">
+        <div id="exportProgressBar" class="h-full bg-gradient-to-r from-studio-accent to-amber-400 w-0 transition-all duration-150"></div>
+      </div>
+      <div class="flex items-center justify-center gap-3">
+        <button onclick="cancelVideoExport()" class="px-3.5 py-1.5 rounded-lg bg-studio-card hover:bg-slate-800 border border-studio-border text-xs text-slate-300">
+          Cancel Export
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * INKFRAME AI STUDIO — UNLIMITED MULTILINGUAL EDITION
+     * Powered by Rj Group • © 2026 All Rights Reserved
+     */
+
+    // --- GLOBAL STATE (UNLIMITED) ---
+    let state = {
+      activeMode: 'voice', // 'voice' | 'audio2vid' | 'ref2vid'
+      aspectRatio: '16:9',
+      isPlaying: false,
+      currentTime: 0,
+      lastTimestamp: 0,
+      hasAudioTrack: false,
+      audioDuration: 0,
+      hasRefVideo: false,
+      refVideoDuration: 0,
+      isExporting: false,
+      exportCancelled: false,
+      selectedVoice: 'marcus',
+      selectedLang: 'en-US',
+      scenes: [
+        { id: 1, title: 'Study & Bookshelves', duration: 4.0, setting: 'study', expression: 'focused', shot: 'medium', cameraMove: 'zoom-in' },
+        { id: 2, title: 'Rainy City Window', duration: 4.0, setting: 'window-rain', expression: 'inspired', shot: 'closeup', cameraMove: 'pan-right' },
+        { id: 3, title: 'Twilight Skyline', duration: 4.0, setting: 'rooftop', expression: 'determined', shot: 'wide', cameraMove: 'zoom-out' },
+        { id: 4, title: 'Creator Studio Mic', duration: 4.0, setting: 'studio-desk', expression: 'warm-smile', shot: 'medium', cameraMove: 'zoom-in' },
+        { id: 5, title: 'Midnight Train', duration: 4.0, setting: 'midnight-train', expression: 'focused', shot: 'wide', cameraMove: 'pan-right' }
+      ]
+    };
+
+    const ALL_SETTINGS = ['study', 'window-rain', 'rooftop', 'studio-desk', 'midnight-train'];
+
+    const VOICE_PROFILES = {
+      marcus: { name: 'Marcus', pitch: 0.86, rate: 0.92, baseFreq: 132, preferMale: true },
+      elena:  { name: 'Elena',  pitch: 1.12, rate: 0.96, baseFreq: 215, preferMale: false },
+      julian: { name: 'Julian', pitch: 0.78, rate: 0.88, baseFreq: 116, preferMale: true },
+      aria:   { name: 'Aria',   pitch: 1.06, rate: 1.02, baseFreq: 198, preferMale: false },
+      nova:   { name: 'Nova',   pitch: 0.98, rate: 0.95, baseFreq: 168, preferMale: false }
+    };
+
+    const MULTILINGUAL_SCRIPTS = {
+      'en': "Rain tapped steadily against the studio window as the clock struck midnight. Across the desk lay a single unfinished sketch, waiting for a voice to bring its quiet world to life. Every line drawn in ink carries a story waiting to be told.",
+      'ur': "رات کے سناٹے میں اسٹوڈیو کی کھڑکی پر بارش کی بوندیں دستک دے رہی تھیں۔ میز پر رکھی ادھوری تصویر ایک ایسی آواز کی منتظر تھی جو اس کی خاموش دنیا میں جان ڈال دے۔ سیاہی سے کھینچی گئی ہر لکیر اپنے اندر ایک کہانی رکھتی ہے۔",
+      'hi': "आधी रात के सन्नाटे में स्टूडियो की खिड़की पर बारिश की बूंदें दस्तक दे रही थीं। मेज़ पर रखा एक अधूरा चित्र उस आवाज़ का इंतज़ार कर रहा था जो उसकी शांत दुनिया में जान डाल दे। स्याही से खींची गई हर रेखा एक कहानी कहती है।",
+      'ar': "كانت قطرات المطر تطرق نافذة الاستوديو بهدوء عند منتصف الليل. وعلى المكتب استقرت رسمة غير مكتملة، تنتظر صوتاً يبعث الحياة في عالمها الهادئ. كل خط مرسوم بالحبر يحمل قصة تنتظر أن تُروى.",
+      'tr': "Gece yarısı saat çalarken yağmur damlaları stüdyo penceresine usulca vuruyordu. Masanın üzerinde sessiz dünyasına hayat verecek bir sesi bekleyen yarım kalmış bir çizim duruyordu. Mürekkeple çizilen her çizgi anlatılmayı bekleyen bir hikaye taşır.",
+      'es': "La lluvia golpeaba suavemente contra la ventana del estudio al dar la medianoche. Sobre el escritorio descansaba un boceto sin terminar, esperando una voz que diera vida a su mundo silencioso.",
+      'fr': "La pluie frappait doucement contre la fenêtre du studio à minuit. Sur le bureau reposait une esquisse inachevée, attendant une voix pour donner vie à son univers silencieux.",
+      'de': "Der Regen klopfte leise gegen das Studiofenster, als die Uhr Mitternacht schlug. Auf dem Schreibtisch lag eine unvollendete Skizze und wartete auf eine Stimme, die ihre stille Welt zum Leben erweckt.",
+      'pt': "A chuva batia suavemente contra a janela do estúdio à meia-noite. Sobre a mesa repousava um esboço inacabado, esperando uma voz para dar vida al seu mundo silencioso.",
+      'it': "La pioggia batteva dolcemente contro la finestra dello studio allo scoccare della mezzanotte. Sulla scrivania giaceva uno schizzo incompiuto, in attesa di una voce che desse vita al seu mondo.",
+      'ru': "Дождь мерно стучал в окно студии, когда часы пробили полночь. На столе лежал незаконченный набросок, ожидающий голоса, который оживит его тихий мир.",
+      'zh': "午夜钟声敲响时，雨滴轻轻拍打着工作室的窗户。书桌上放着一幅未完成的草图，正等待着一个声音赋予它宁静的世界以生命。",
+      'ja': "真夜中の時計が鳴る中、雨がスタジオの窓を静かに叩いていた。机の上には未完成のスケッチが一枚置かれ、静かな世界に命を吹き込む声を待っていた。",
+      'ko': "자정을 알리는 시계 소리와 함께 빗방울이 스튜디오 창문을 두드렸습니다. 책상 위에는 고요한 세상에 생명을 불어넣어 줄 목소리를 기다리는 미완성 스케치가 놓여 있었습니다.",
+      'bn': "মধ্যরাতের নিস্তব্ধতায় স্টুডিওর জানালায় বৃষ্টির ফোঁটা শব্দ করছিল। টেবিলের ওপর রাখা একটি অসমাপ্ত স্কেচ এমন এক কণ্ঠের অপেক্ষায় ছিল যা তার নীরব জগতে প্রাণ সঞ্চার করবে।",
+      'pa': "ਅੱਧੀ ਰਾਤ ਦੇ सन्नाटे ਵਿੱਚ ਸਟੂਡੀਓ ਦੀ ਖਿੜਕੀ ਉੱਤੇ ਮੀਂਹ ਦੀਆਂ ਬੂੰਦਾਂ ਦਸਤਕ ਦੇ ਰਹੀਆਂ ਸਨ। ਮੇਜ਼ ਉੱਤੇ ਪਿਆ ਇੱਕ ਅਧੂਰਾ ਚਿੱਤਰ ਉਸ ਆਵਾਜ਼ ਦੀ ਉਡੀਕ ਕਰ ਰਿਹਾ ਸੀ ਜੋ ਉਸਦੀ ਸ਼ਾਂਤ ਦੁਨੀਆ ਵਿੱਚ ਜਾਨ ਪਾ ਦੇਵੇ।",
+      'fa': "در سکوت نیمه‌شب، قطره‌های باران به شیشه استودیو می‌خورد. روی میز طرحی ناتمام قرار داشت که در انتظار صدایی بود تا به دنیای آرامش جان ببخشد.",
+      'id': "Hujan mengetuk jendela studio dengan tenang saat jam menunjukkan tengah malam. Di atas meja tergeletak sebuah sketsa yang belum selesai, menunggu suara untuk menghidupkan dunianya.",
+      'ms': "Hujan mengetuk tingkap studio dengan tenang ketika jam menunjukkan tengah malam. Di atas meja terletak sebuah lakaran yang belum siap, menunggu suara untuk menghidupkan dunianya.",
+      'th': "สายฝนเคาะหน้าต่างสตูดิโออย่างแผ่วเบาเมื่อนาฬิกาตีบอกเวลาเที่ยงคืน บนโต๊ะมีภาพร่างที่ยังไม่เสร็จวางอยู่ รอคอยเสียงที่จะมาเติมชีวิตให้โลกอันเงียบสงบ",
+      'vi': "Mưa gõ nhẹ lên cửa sổ phòng thu khi đồng hồ điểm nửa đêm. Trên bàn là một bản phác thảo dang dở, chờ đợi một giọng nói thổi hồn vào thế giới tĩnh lặng của nó.",
+      'pl': "Deszcz miarowo stukał w okno studia, gdy zegar wybił północ. Na biurku leżał niedokończony szkic, czekający na głos, który tchnie życie w jego cichy świat.",
+      'nl': "De regen tikte zachtjes tegen het studioraam toen de klok middernacht sloeg. Op het bureau lag een onvoltooide schets te wachten op een stem die haar stille wereld tot leven zou brengen.",
+      'sv': "Regnet smattrade stilla mot studiofönstret när klockan slog midnatt. På skrivbordet låg en ofullbordad skiss och väntade på en röst som skulle väcka dess tysta värld till liv.",
+      'no': "Regnet trommet stille mot studiovinduet da klokken slo midnatt. På skrivebordet lå en uferdig skisse og ventet på en stemme som kunne vekke dens stille verden til live.",
+      'da': "Regnen trommede stille mod studievinduet, da uret slog midnat. På skrivebordet lå en ufærdig skitse og ventede på en stemme, der kunne vække dens stille verden til live.",
+      'fi': "Sade ropisi hiljaa studion ikkunaan kellon lyödessä keskiyötä. Pöydällä lepäsi keskeneräinen luonnos odottaen ääntä, joka herättäisi sen hiljaisen maailman eloon.",
+      'el': "Η βροχή χτυπούσε απαλά το παράθυρο του στούντιο καθώς το ρολόι χτυπούσε μεσάνυχτα. Πάνω στο γραφείο βρισκόταν ένα ημιτελές σκίτσο, περιμένοντας μια φωνή να ζωντανέψει τον ήσυχο κόσμο του.",
+      'he': "הגשם נקש בשקט על חלון הסטודיו כשהשעון הכה חצות. על השולחן נח רישום לא גמור, הממתין לקול שיפיח חיים בעולמו השקט.",
+      'uk': "Дощ мірно стукав у вікно студії, коли годинник пробив північ. На столі лежав незакінчений ескіз, чекаючи на голос, який оживить його тихий світ.",
+      'sw': "Mvua iligonga taratibu kwenye dirisha la studio saa sita usiku ilipofika. Juu ya meza kulikuwa na mchoro ambao haujakamilika, ukisubiri sauti ya kuupa uhai."
+    };
+
+    const PALETTE = {
+      bgTop: '#232838',
+      bgBottom: '#141721',
+      wall: '#2a3042',
+      wallShadow: '#1b202e',
+      wood: '#5c3d31',
+      woodDark: '#3b251d',
+      windowSky: '#3a4e6e',
+      windowGlow: '#f5b987',
+      skinBase: '#eab89b',
+      skinShadow: '#c78b6d',
+      skinHighlight: '#fbe2d3',
+      coatBase: '#33415c',
+      coatShadow: '#1d2638',
+      shirt: '#f3ede4',
+      hair: '#1a1921',
+      ink: '#101116',
+      paperTint: 'rgba(247, 238, 224, 0.045)',
+      accent: '#e06c53'
+    };
+
+    // --- DOM ELEMENTS ---
+    const canvas = document.getElementById('studioCanvas');
+    const ctx = canvas.getContext('2d');
+    const audioPlayer = document.getElementById('audioPlayer');
+    const refVideoEl = document.getElementById('refVideoElement');
+
+    let audioCtx = null;
+    let analyser = null;
+    let freqData = null;
+    let audioSourceNode = null;
+    let mediaDestNode = null;
+    let miniWaveAnimId = null;
+    let speakAnimId = null;
+
+    // --- INITIALIZATION ---
+    window.addEventListener('DOMContentLoaded', () => {
+      updateCanvasResolution();
+      renderScenesList();
+      renderTimeline();
+      drawWaveformPlaceholder();
+      drawMiniVoiceWave(false);
+      updateScriptCharCount();
+      renderCurrentFrame();
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = () => checkLanguageVoiceSupport();
+        checkLanguageVoiceSupport();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      drawWaveformPlaceholder();
+      renderCurrentFrame();
+    });
+
+    // --- MODE SWITCHING ---
+    function switchStudioMode(mode) {
+      state.activeMode = mode;
+      ['voice', 'audio2vid', 'ref2vid'].forEach(m => {
+        document.getElementById(`view-${m}`).classList.add('hidden');
+        const btn = document.getElementById(`modeBtn-${m}`);
+        btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition text-slate-400 hover:text-white';
+      });
+      document.getElementById(`view-${mode}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`modeBtn-${mode}`);
+      activeBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition bg-studio-card text-white shadow';
+
+      const labels = {
+        voice: 'AI Voice Studio • Live Lip-Sync Preview',
+        audio2vid: 'Audio-to-Video • Editorial Graphic-Novel',
+        ref2vid: 'Reference Video-to-Video • Replicated Cadence'
+      };
+      document.getElementById('stageModeLabel').textContent = labels[mode];
+      renderCurrentFrame();
+    }
+
+    // --- STYLE MODAL ---
+    function showStyleModal() {
+      const m = document.getElementById('styleModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeStyleModal() {
+      const m = document.getElementById('styleModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function copyStylePrompt() {
+      const el = document.getElementById('stylePromptCopy');
+      el.select();
+      document.execCommand('copy');
+      const fb = document.getElementById('copyFeedback');
+      fb.classList.remove('hidden');
+      setTimeout(() => fb.classList.add('hidden'), 2000);
+    }
+
+    // --- ASPECT RATIO ---
+    function setAspectRatio(ratio) {
+      state.aspectRatio = ratio;
+      const wrapper = document.getElementById('canvasWrapper');
+      const b169 = document.getElementById('btnAspect169');
+      const b916 = document.getElementById('btnAspect916');
+
+      if (ratio === '16:9') {
+        wrapper.className = 'relative w-full max-w-4xl aspect-video max-h-[50vh] bg-[#0f1117] rounded-xl overflow-hidden shadow-2xl shadow-black/80 border border-studio-border flex items-center justify-center';
+        if (b169) b169.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-studio-card text-white transition';
+        if (b916) b916.className = 'px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition';
+        document.getElementById('stageResBadge').textContent = '1280 × 720 • No Subtitles';
+      } else {
+        wrapper.className = 'relative h-[50vh] aspect-[9/16] bg-[#0f1117] rounded-xl overflow-hidden shadow-2xl shadow-black/80 border border-studio-border flex items-center justify-center';
+        if (b916) b916.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-studio-card text-white transition';
+        if (b169) b169.className = 'px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition';
+        document.getElementById('stageResBadge').textContent = '720 × 1280 • No Subtitles';
+      }
+      updateCanvasResolution();
+      renderCurrentFrame();
+    }
+
+    function updateCanvasResolution() {
+      if (state.aspectRatio === '16:9') {
+        canvas.width = 1280;
+        canvas.height = 720;
+      } else {
+        canvas.width = 720;
+        canvas.height = 1280;
+      }
+    }
+
+    // =========================================================================
+    // MODE 1: ELEVENLABS-STYLE MULTILINGUAL AI VOICE STUDIO (UNLIMITED)
+    // =========================================================================
+    function handleLanguageChange() {
+      state.selectedLang = document.getElementById('globalLanguageSelect').value;
+      checkLanguageVoiceSupport();
+    }
+
+    function checkLanguageVoiceSupport() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      const langPrefix = state.selectedLang.split('-')[0].toLowerCase();
+      const matched = voices.filter(v => v.lang.toLowerCase().startsWith(langPrefix));
+      const badge = document.getElementById('nativeVoiceStatus');
+      if (matched.length > 0) {
+        badge.textContent = `Native Neural Voice (${matched.length})`;
+        badge.className = 'text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+      } else {
+        badge.textContent = 'Universal Synth Ready';
+        badge.className = 'text-[10px] px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30';
+      }
+    }
+
+    function generateLanguageScript() {
+      const langPrefix = state.selectedLang.split('-')[0].toLowerCase();
+      const script = MULTILINGUAL_SCRIPTS[langPrefix] || MULTILINGUAL_SCRIPTS['en'];
+      document.getElementById('voiceScriptInput').value = script;
+      updateScriptCharCount();
+    }
+
+    function selectVoiceProfile(key) {
+      state.selectedVoice = key;
+      const profile = VOICE_PROFILES[key];
+      document.getElementById('voicePitch').value = profile.pitch;
+      document.getElementById('valPitch').textContent = profile.pitch;
+      document.getElementById('voiceSpeed').value = profile.rate;
+      document.getElementById('valSpeed').textContent = profile.rate + 'x';
+
+      document.querySelectorAll('.voice-card').forEach(el => {
+        el.classList.remove('border-2', 'border-studio-accent', 'bg-studio-card');
+        el.classList.add('border', 'border-studio-border', 'bg-studio-card/40');
+        const badge = el.querySelector('.voice-badge');
+        if (badge) badge.classList.add('hidden');
+      });
+      const active = document.getElementById(`voiceCard-${key}`);
+      if (active) {
+        active.classList.remove('border', 'border-studio-border', 'bg-studio-card/40');
+        active.classList.add('border-2', 'border-studio-accent', 'bg-studio-card');
+        const badge = active.querySelector('.voice-badge');
+        if (badge) badge.classList.remove('hidden');
+      }
+    }
+
+    function updateScriptCharCount() {
+      const txt = document.getElementById('voiceScriptInput').value;
+      document.getElementById('scriptCharCount').textContent = `${txt.length.toLocaleString()} chars • Unlimited`;
+    }
+
+    function previewVoiceover() {
+      const text = document.getElementById('voiceScriptInput').value.trim();
+      if (!text) return;
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        if (speakAnimId) clearInterval(speakAnimId);
+
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = state.selectedLang;
+        const speed = parseFloat(document.getElementById('voiceSpeed').value || 0.95);
+        const basePitch = parseFloat(document.getElementById('voicePitch').value || 0.88);
+        const styleExag = parseFloat(document.getElementById('voiceStyleExag').value || 40) / 100;
+
+        utter.rate = speed;
+        utter.pitch = Math.max(0.5, Math.min(1.5, basePitch + (styleExag - 0.4) * 0.15));
+
+        const voices = window.speechSynthesis.getVoices();
+        const profile = VOICE_PROFILES[state.selectedVoice];
+        const langPrefix = state.selectedLang.split('-')[0].toLowerCase();
+
+        let matchingVoices = voices.filter(v => v.lang.toLowerCase() === state.selectedLang.toLowerCase());
+        if (matchingVoices.length === 0) {
+          matchingVoices = voices.filter(v => v.lang.toLowerCase().startsWith(langPrefix));
+        }
+
+        if (matchingVoices.length > 0) {
+          utter.voice = profile.preferMale
+            ? matchingVoices[0]
+            : (matchingVoices[1] || matchingVoices[0]);
+        }
+
+        const btnLabel = document.getElementById('voicePreviewLabel');
+        btnLabel.textContent = 'Speaking...';
+        drawMiniVoiceWave(true);
+
+        speakAnimId = setInterval(() => {
+          state.currentTime += 0.04;
+          const pulse = 0.35 + Math.abs(Math.sin(state.currentTime * 15)) * 0.55;
+          renderCurrentFrame(pulse);
+        }, 40);
+
+        utter.onend = () => {
+          btnLabel.textContent = 'Generate & Speak';
+          drawMiniVoiceWave(false);
+          if (speakAnimId) clearInterval(speakAnimId);
+          renderCurrentFrame(0.05);
+        };
+        utter.onerror = () => {
+          btnLabel.textContent = 'Generate & Speak';
+          drawMiniVoiceWave(false);
+          if (speakAnimId) clearInterval(speakAnimId);
+          renderCurrentFrame(0.05);
+        };
+
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    function stopVoiceover() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      if (speakAnimId) clearInterval(speakAnimId);
+      document.getElementById('voicePreviewLabel').textContent = 'Generate & Speak';
+      drawMiniVoiceWave(false);
+      renderCurrentFrame(0.05);
+    }
+
+    function drawMiniVoiceWave(active) {
+      const c = document.getElementById('voiceMiniWave');
+      if (!c) return;
+      c.width = c.offsetWidth || 200;
+      c.height = c.offsetHeight || 32;
+      const wctx = c.getContext('2d');
+      if (miniWaveAnimId) cancelAnimationFrame(miniWaveAnimId);
+
+      const renderWave = (t) => {
+        wctx.clearRect(0, 0, c.width, c.height);
+        const bars = Math.floor(c.width / 4);
+        for (let i = 0; i < bars; i++) {
+          const amp = active
+            ? (Math.abs(Math.sin(t * 0.012 + i * 0.4)) * 0.75 + 0.15)
+            : 0.14;
+          const h = Math.max(3, amp * c.height * 0.85);
+          wctx.fillStyle = active ? '#f59e0b' : '#334155';
+          wctx.fillRect(i * 4, (c.height - h) / 2, 2, h);
+        }
+        if (active) miniWaveAnimId = requestAnimationFrame(renderWave);
+      };
+      renderWave(0);
+    }
+
+    // Unlimited procedural WAV generator matching script length (no duration ceiling)
+    function synthesizeWavBlobFromScript(scriptText) {
+      const words = scriptText.trim().split(/\s+/).filter(Boolean);
+      const speed = parseFloat(document.getElementById('voiceSpeed').value || 0.95);
+      const stability = parseFloat(document.getElementById('voiceStability').value || 75) / 100;
+      const durationSec = Math.max(4, (words.length / 2.35) / speed);
+      const sampleRate = 22050;
+      const numSamples = Math.floor(durationSec * sampleRate);
+      const buffer = new ArrayBuffer(44 + numSamples * 2);
+      const view = new DataView(buffer);
+
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + numSamples * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, numSamples * 2, true);
+
+      const profile = VOICE_PROFILES[state.selectedVoice];
+      const baseF = profile.baseFreq;
+      const wordCount = Math.max(1, words.length);
+
+      for (let i = 0; i < numSamples; i++) {
+        const t = i / sampleRate;
+        const wordPhase = ((t / durationSec) * wordCount) % 1;
+        const envelope = wordPhase < 0.78 ? Math.sin((wordPhase / 0.78) * Math.PI) : 0.02;
+        const pitchMod = 1 + (1 - stability) * 0.06 * Math.sin(t * 7.5);
+        const f = baseF * pitchMod;
+        const formant = Math.sin(2 * Math.PI * f * t) * 0.45
+                      + Math.sin(2 * Math.PI * (f * 2.02) * t) * 0.25
+                      + Math.sin(2 * Math.PI * (f * 3.01) * t) * 0.12;
+        const sample = Math.max(-1, Math.min(1, formant * envelope * 0.65));
+        view.setInt16(44 + i * 2, sample * 32767, true);
+      }
+
+      return { blob: new Blob([buffer], { type: 'audio/wav' }), durationSec };
+    }
+
+    function downloadGeneratedWav() {
+      const text = document.getElementById('voiceScriptInput').value.trim() || MULTILINGUAL_SCRIPTS['en'];
+      const { blob } = synthesizeWavBlobFromScript(text);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `InkFrame-${VOICE_PROFILES[state.selectedVoice].name}-${state.selectedLang}.wav`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    function sendVoiceoverToVideo() {
+      const text = document.getElementById('voiceScriptInput').value.trim() || MULTILINGUAL_SCRIPTS['en'];
+      const { blob, durationSec } = synthesizeWavBlobFromScript(text);
+      const url = URL.createObjectURL(blob);
+
+      loadAudioUrlIntoEngine(url, `${VOICE_PROFILES[state.selectedVoice].name} (${state.selectedLang}).wav`, durationSec, blob);
+      switchStudioMode('audio2vid');
+      generateVideoFromAudio(true);
+    }
+
+    // =========================================================================
+    // MODE 2 & 3: UNLIMITED AUDIO & REFERENCE VIDEO ENGINES
+    // =========================================================================
+    function handleAudioUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      loadAudioUrlIntoEngine(url, file.name, 0, file);
+    }
+
+    function loadAudioUrlIntoEngine(url, fileName, knownDuration, fileOrBlob) {
+      audioPlayer.src = url;
+      state.hasAudioTrack = true;
+
+      document.getElementById('a2vFileName').textContent = fileName;
+      document.getElementById('refAudioFileName').textContent = fileName;
+      document.getElementById('a2vAudioBadge').textContent = 'Loaded (Unlimited)';
+      document.getElementById('a2vAudioBadge').className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+
+      audioPlayer.onloadedmetadata = () => {
+        state.audioDuration = (isFinite(audioPlayer.duration) && audioPlayer.duration > 0)
+          ? audioPlayer.duration
+          : (knownDuration || 20);
+        generateVideoFromAudio(false);
+        if (fileOrBlob) drawWaveformFromBlob(fileOrBlob);
+      };
+    }
+
+    // Unlimited scene segmentation (no upper panel cap)
+    function generateVideoFromAudio(autoPlay = true) {
+      const totalDur = state.hasAudioTrack && state.audioDuration > 0
+        ? state.audioDuration
+        : 20.0;
+
+      const pacing = document.getElementById('a2vPacing').value;
+      const targetPanelSec = pacing === 'fast' ? 2.4 : (pacing === 'relaxed' ? 5.5 : 3.6);
+      const count = Math.max(3, Math.round(totalDur / targetPanelSec));
+      const perScene = Number((totalDur / count).toFixed(2));
+
+      const mood = document.getElementById('a2vMood').value;
+      const moodSettings = {
+        cinematic: ['study', 'window-rain', 'rooftop', 'studio-desk', 'midnight-train'],
+        investigative: ['studio-desk', 'study', 'midnight-train', 'rooftop', 'window-rain'],
+        inspiring: ['rooftop', 'study', 'studio-desk', 'midnight-train', 'window-rain'],
+        noir: ['window-rain', 'midnight-train', 'rooftop', 'study', 'studio-desk']
+      };
+      const settingsPool = moodSettings[mood] || moodSettings.cinematic;
+      const expressionsPool = ['focused', 'inspired', 'determined', 'warm-smile'];
+      const shotsPool = ['medium', 'closeup', 'wide', 'medium', 'wide'];
+      const movesPool = ['zoom-in', 'pan-right', 'zoom-out', 'zoom-in', 'pan-right'];
+
+      state.scenes = [];
+      for (let i = 0; i < count; i++) {
+        state.scenes.push({
+          id: i + 1,
+          title: `Panel ${i + 1}`,
+          duration: perScene,
+          setting: settingsPool[i % settingsPool.length],
+          expression: expressionsPool[i % expressionsPool.length],
+          shot: shotsPool[i % shotsPool.length],
+          cameraMove: movesPool[i % movesPool.length]
+        });
+      }
+
+      state.currentTime = 0;
+      renderScenesList();
+      renderTimeline();
+      updateTimelineUI();
+      renderCurrentFrame();
+      if (autoPlay) startPlayback();
+    }
+
+    function handleReferenceVideoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      refVideoEl.src = url;
+      state.hasRefVideo = true;
+
+      document.getElementById('refVidFileName').textContent = file.name;
+      document.getElementById('refVidBadge').textContent = 'Ready (Unlimited)';
+      document.getElementById('refVidBadge').className = 'text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300';
+
+      refVideoEl.onloadedmetadata = () => {
+        state.refVideoDuration = (isFinite(refVideoEl.duration) && refVideoEl.duration > 0)
+          ? refVideoEl.duration
+          : 20;
+        refVideoEl.currentTime = 0.2;
+      };
+      refVideoEl.onseeked = () => {
+        renderCurrentFrame();
+      };
+    }
+
+    function runReferenceVideoSync() {
+      const targetDur = state.hasAudioTrack && state.audioDuration > 0
+        ? state.audioDuration
+        : (state.hasRefVideo && state.refVideoDuration > 0 ? state.refVideoDuration : 20.0);
+
+      const count = Math.max(4, Math.round(targetDur / 3.2));
+      const perScene = Number((targetDur / count).toFixed(2));
+      const settings = ['window-rain', 'study', 'rooftop', 'studio-desk', 'midnight-train'];
+      const expressions = ['determined', 'focused', 'inspired', 'warm-smile'];
+      const shots = ['wide', 'medium', 'closeup', 'medium', 'wide'];
+      const moves = ['pan-right', 'zoom-in', 'zoom-out', 'zoom-in', 'pan-right'];
+
+      state.scenes = [];
+      for (let i = 0; i < count; i++) {
+        state.scenes.push({
+          id: i + 1,
+          title: `Synced Cut ${i + 1}`,
+          duration: perScene,
+          setting: settings[i % settings.length],
+          expression: expressions[i % expressions.length],
+          shot: shots[i % shots.length],
+          cameraMove: moves[i % moves.length]
+        });
+      }
+
+      state.currentTime = 0;
+      renderScenesList();
+      renderTimeline();
+      updateTimelineUI();
+      renderCurrentFrame();
+      startPlayback();
+    }
+
+    // --- SCENE LIST EDITOR ---
+    function renderScenesList() {
+      const list = document.getElementById('scenesList');
+      if (!list) return;
+      list.innerHTML = '';
+
+      state.scenes.forEach((s, idx) => {
+        const row = document.createElement('div');
+        row.className = 'bg-studio-bg border border-studio-border rounded-lg p-2.5 flex items-center justify-between gap-2 text-xs';
+        row.innerHTML = `
+          <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
+            <span class="px-1.5 py-0.5 rounded bg-studio-accent/20 text-studio-accent font-mono text-[10px] font-bold">#${idx + 1}</span>
+            <select onchange="updateSceneProp(${idx}, 'setting', this.value)" class="bg-studio-card border border-studio-border rounded px-1.5 py-1 text-[11px] text-slate-200">
+              <option value="study" ${s.setting === 'study' ? 'selected' : ''}>Study & Bookshelves</option>
+              <option value="window-rain" ${s.setting === 'window-rain' ? 'selected' : ''}>Rainy City Window</option>
+              <option value="rooftop" ${s.setting === 'rooftop' ? 'selected' : ''}>Twilight Skyline</option>
+              <option value="studio-desk" ${s.setting === 'studio-desk' ? 'selected' : ''}>Creator Studio Mic</option>
+              <option value="midnight-train" ${s.setting === 'midnight-train' ? 'selected' : ''}>Midnight Train</option>
+            </select>
+            <select onchange="updateSceneProp(${idx}, 'shot', this.value)" class="bg-studio-card border border-studio-border rounded px-1.5 py-1 text-[11px] text-slate-200">
+              <option value="wide" ${s.shot === 'wide' ? 'selected' : ''}>Wide</option>
+              <option value="medium" ${s.shot === 'medium' ? 'selected' : ''}>Medium</option>
+              <option value="closeup" ${s.shot === 'closeup' ? 'selected' : ''}>Close-Up</option>
+            </select>
+            <select onchange="updateSceneProp(${idx}, 'expression', this.value)" class="bg-studio-card border border-studio-border rounded px-1.5 py-1 text-[11px] text-slate-200">
+              <option value="focused" ${s.expression === 'focused' ? 'selected' : ''}>Focused</option>
+              <option value="inspired" ${s.expression === 'inspired' ? 'selected' : ''}>Inspired</option>
+              <option value="determined" ${s.expression === 'determined' ? 'selected' : ''}>Determined</option>
+              <option value="warm-smile" ${s.expression === 'warm-smile' ? 'selected' : ''}>Warm Smile</option>
+            </select>
+          </div>
+          <span class="text-[11px] font-mono text-slate-400 shrink-0">${s.duration}s</span>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function updateSceneProp(idx, prop, val) {
+      state.scenes[idx][prop] = val;
+      renderTimeline();
+      updateTimelineUI();
+      renderCurrentFrame();
+    }
+
+    function addScene() {
+      const n = state.scenes.length;
+      state.scenes.push({
+        id: Date.now(),
+        title: `Panel ${n + 1}`,
+        duration: 4.0,
+        setting: ALL_SETTINGS[n % ALL_SETTINGS.length],
+        expression: 'focused',
+        shot: 'medium',
+        cameraMove: 'zoom-in'
+      });
+      renderScenesList();
+      renderTimeline();
+      updateTimelineUI();
+      renderCurrentFrame();
+    }
+
+    // --- AUDIO ENGINE & PLAYBACK ---
+    function getTotalDuration() {
+      return state.scenes.reduce((acc, s) => acc + Number(s.duration || 3), 0);
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function ensureAudioGraph() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 128;
+        freqData = new Uint8Array(analyser.frequencyBinCount);
+        mediaDestNode = audioCtx.createMediaStreamDestination();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      if (state.hasAudioTrack && !audioSourceNode) {
+        audioSourceNode = audioCtx.createMediaElementSource(audioPlayer);
+        audioSourceNode.connect(analyser);
+        analyser.connect(audioCtx.destination);
+        analyser.connect(mediaDestNode);
+      }
+    }
+
+    function getAudioEnergy() {
+      if (state.hasAudioTrack && analyser && !audioPlayer.paused) {
+        analyser.getByteFrequencyData(freqData);
+        let sum = 0;
+        for (let i = 2; i < 24; i++) sum += freqData[i];
+        return Math.min(1, (sum / 22) / 160);
+      }
+      if (state.isPlaying) {
+        const t = state.currentTime;
+        const syllable = Math.sin(t * 13.5) * Math.cos(t * 5.2);
+        const pause = Math.sin(t * 1.7) > -0.6 ? 1 : 0.08;
+        return Math.max(0.05, Math.abs(syllable) * 0.85 * pause);
+      }
+      return 0.06;
+    }
+
+    function togglePlayPause() {
+      state.isPlaying ? pausePlayback() : startPlayback();
+    }
+
+    function startPlayback() {
+      const total = getTotalDuration();
+      if (state.currentTime >= total - 0.05) state.currentTime = 0;
+
+      state.isPlaying = true;
+      state.lastTimestamp = performance.now();
+      document.getElementById('iconPlay').classList.add('hidden');
+      document.getElementById('iconPause').classList.remove('hidden');
+      document.getElementById('playLabel').textContent = 'Pause';
+
+      ensureAudioGraph();
+      if (state.hasAudioTrack) {
+        audioPlayer.currentTime = Math.min(state.currentTime, audioPlayer.duration || state.currentTime);
+        audioPlayer.play().catch(() => {});
+      }
+      requestAnimationFrame(animationLoop);
+    }
+
+    function pausePlayback() {
+      state.isPlaying = false;
+      document.getElementById('iconPlay').classList.remove('hidden');
+      document.getElementById('iconPause').classList.add('hidden');
+      document.getElementById('playLabel').textContent = 'Play';
+      if (state.hasAudioTrack) audioPlayer.pause();
+      renderCurrentFrame();
+    }
+
+    function restartPlayback() {
+      state.currentTime = 0;
+      if (state.hasAudioTrack) audioPlayer.currentTime = 0;
+      updateTimelineUI();
+      renderCurrentFrame();
+    }
+
+    function animationLoop(now) {
+      if (!state.isPlaying) return;
+      const dt = (now - state.lastTimestamp) / 1000;
+      state.lastTimestamp = now;
+
+      if (state.hasAudioTrack && !audioPlayer.paused) {
+        state.currentTime = audioPlayer.currentTime;
+      } else {
+        state.currentTime += dt;
+      }
+
+      const total = getTotalDuration();
+      if (state.currentTime >= total) {
+        state.currentTime = total;
+        renderCurrentFrame();
+        updateTimelineUI();
+        pausePlayback();
+        return;
+      }
+
+      renderCurrentFrame();
+      updateTimelineUI();
+      requestAnimationFrame(animationLoop);
+    }
+
+    function handleScrub(val) {
+      const total = getTotalDuration();
+      state.currentTime = (val / 1000) * total;
+      if (state.hasAudioTrack && audioPlayer.duration) {
+        audioPlayer.currentTime = Math.min(state.currentTime, audioPlayer.duration);
+      }
+      updateTimelineUI();
+      renderCurrentFrame();
+    }
+
+    // --- MULTI-TRACK TIMELINE ---
+    function renderTimeline() {
+      const trackScenes = document.getElementById('trackScenes');
+      trackScenes.innerHTML = '';
+      const total = getTotalDuration();
+
+      document.getElementById('timeTotal').textContent = formatTime(total);
+      document.getElementById('timelineMeta').textContent = `${state.scenes.length} Panels • ${formatTime(total)}`;
+
+      let elapsed = 0;
+      state.scenes.forEach((scene, idx) => {
+        const pct = (scene.duration / total) * 100;
+        const startT = elapsed;
+
+        const block = document.createElement('div');
+        block.style.width = `${pct}%`;
+        block.style.minWidth = '68px';
+        block.onclick = (e) => {
+          e.stopPropagation();
+          state.currentTime = startT + 0.01;
+          if (state.hasAudioTrack) audioPlayer.currentTime = state.currentTime;
+          updateTimelineUI();
+          renderCurrentFrame();
+        };
+        block.className = 'h-full rounded-lg bg-studio-card hover:bg-slate-800 border border-studio-accent/50 px-2 py-1 flex flex-col justify-center overflow-hidden transition';
+        block.innerHTML = `
+          <div class="flex items-center justify-between text-[10px] font-semibold text-white truncate">
+            <span>#${idx + 1} ${scene.setting}</span>
+            <span class="text-[9px] text-studio-accent font-mono">${scene.duration}s</span>
+          </div>
+          <div class="text-[9px] text-slate-400 truncate capitalize">${scene.shot} • ${scene.expression}</div>
+        `;
+        trackScenes.appendChild(block);
+        elapsed += scene.duration;
+      });
+    }
+
+    function updateTimelineUI() {
+      const total = getTotalDuration();
+      const progress = total > 0 ? Math.min(1, state.currentTime / total) : 0;
+
+      document.getElementById('timeCurrent').textContent = formatTime(state.currentTime);
+      document.getElementById('timelineScrubber').value = Math.round(progress * 1000);
+
+      const container = document.getElementById('timelineContainer');
+      const trackWidth = Math.max(200, container.scrollWidth - 96);
+      document.getElementById('timelinePlayhead').style.left = `${92 + progress * trackWidth}px`;
+
+      const { scene, sceneIndex } = getActiveSceneAtTime(state.currentTime);
+      document.getElementById('stageSceneBadge').textContent = `Panel ${sceneIndex + 1} / ${state.scenes.length} • ${scene.shot.toUpperCase()} Shot`;
+    }
+
+    function handleTimelineClick(e) {
+      const container = document.getElementById('timelineContainer');
+      const rect = container.getBoundingClientRect();
+      const clickX = e.clientX - rect.left + container.scrollLeft - 92;
+      const trackWidth = Math.max(200, container.scrollWidth - 96);
+      state.currentTime = Math.max(0, Math.min(1, clickX / trackWidth)) * getTotalDuration();
+      if (state.hasAudioTrack && audioPlayer.duration) {
+        audioPlayer.currentTime = Math.min(state.currentTime, audioPlayer.duration);
+      }
+      updateTimelineUI();
+      renderCurrentFrame();
+    }
+
+    function drawWaveformPlaceholder() {
+      const wf = document.getElementById('waveformCanvas');
+      if (!wf) return;
+      wf.width = wf.offsetWidth || 600;
+      wf.height = wf.offsetHeight || 32;
+      const wctx = wf.getContext('2d');
+      wctx.clearRect(0, 0, wf.width, wf.height);
+      const bars = Math.floor(wf.width / 5);
+      for (let i = 0; i < bars; i++) {
+        const h = (Math.sin(i * 0.35) * 0.4 + Math.cos(i * 0.9) * 0.35 + 0.45) * (wf.height * 0.72);
+        wctx.fillStyle = i % 3 === 0 ? '#e06c53' : '#475569';
+        wctx.fillRect(i * 5, (wf.height - h) / 2, 2.5, Math.max(3, h));
+      }
+    }
+
+    async function drawWaveformFromBlob(blob) {
+      try {
+        const arr = await blob.arrayBuffer();
+        const tmpCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const audioBuf = await tmpCtx.decodeAudioData(arr);
+        const data = audioBuf.getChannelData(0);
+
+        const wf = document.getElementById('waveformCanvas');
+        wf.width = wf.offsetWidth || 600;
+        wf.height = wf.offsetHeight || 32;
+        const wctx = wf.getContext('2d');
+        wctx.clearRect(0, 0, wf.width, wf.height);
+
+        const bars = Math.floor(wf.width / 4);
+        const step = Math.floor(data.length / bars);
+        for (let i = 0; i < bars; i++) {
+          let peak = 0;
+          for (let j = 0; j < step; j++) {
+            const v = Math.abs(data[i * step + j] || 0);
+            if (v > peak) peak = v;
+          }
+          const h = Math.max(3, peak * wf.height * 0.9);
+          wctx.fillStyle = '#e06c53';
+          wctx.fillRect(i * 4, (wf.height - h) / 2, 2.2, h);
+        }
+      } catch (e) {
+        drawWaveformPlaceholder();
+      }
+    }
+
+    function getActiveSceneAtTime(t) {
+      let elapsed = 0;
+      for (let i = 0; i < state.scenes.length; i++) {
+        const s = state.scenes[i];
+        if (t <= elapsed + s.duration || i === state.scenes.length - 1) {
+          const localTime = Math.max(0, t - elapsed);
+          const localProgress = Math.min(1, localTime / s.duration);
+          return { scene: s, sceneIndex: i, localTime, localProgress };
+        }
+        elapsed += s.duration;
+      }
+      return { scene: state.scenes[0], sceneIndex: 0, localTime: 0, localProgress: 0 };
+    }
+
+    // =========================================================================
+    // EDITORIAL GRAPHIC-NOVEL ILLUSTRATION ENGINE (PURE VISUALS, ZERO SUBTITLES)
+    // =========================================================================
+    function renderCurrentFrame(overrideEnergy = null) {
+      const W = canvas.width;
+      const H = canvas.height;
+      const pal = PALETTE;
+      const lw = parseFloat(document.getElementById('inkWeight')?.value || 2.2);
+      const showFrame = document.getElementById('togglePanelFrame')?.checked ?? true;
+
+      const { scene, localProgress } = getActiveSceneAtTime(state.currentTime);
+      const energy = overrideEnergy !== null ? overrideEnergy : getAudioEnergy();
+
+      const meter = document.getElementById('lipSyncFill');
+      if (meter) meter.style.width = `${Math.min(100, Math.round(energy * 100))}%`;
+
+      ctx.save();
+      ctx.clearRect(0, 0, W, H);
+
+      // Reference Video Visual Replication Mode
+      const refMode = document.getElementById('refTransformMode')?.value;
+      if (state.activeMode === 'ref2vid' && state.hasRefVideo && refMode === 'replicate-video' && refVideoEl.readyState >= 2) {
+        const refTime = (state.currentTime % (refVideoEl.duration || 10));
+        if (Math.abs(refVideoEl.currentTime - refTime) > 0.15) {
+          refVideoEl.currentTime = refTime;
+        }
+        ctx.drawImage(refVideoEl, 0, 0, W, H);
+        ctx.restore();
+        return;
+      }
+
+      // Camera Shot Framing & Motion (Wide, Medium, Close-Up)
+      const shotMultiplier = scene.shot === 'closeup' ? 1.26 : (scene.shot === 'wide' ? 0.90 : 1.05);
+      const zoom = shotMultiplier + (scene.cameraMove === 'zoom-out' ? (1 - localProgress) * 0.05 : localProgress * 0.05);
+      const panX = scene.cameraMove === 'pan-right' ? (localProgress - 0.5) * 34 : (localProgress - 0.5) * -14;
+
+      ctx.save();
+      ctx.translate(W / 2 + panX, H / 2);
+      ctx.scale(zoom, zoom);
+      ctx.translate(-W / 2, -H / 2);
+
+      // 1. Story-Bearing Background
+      drawStoryBackground(ctx, W, H, pal, scene.setting, lw, state.currentTime);
+
+      // 2. Realistic Proportion Character with Expressive Face & Lip-Sync
+      const charX = state.aspectRatio === '16:9' ? W * 0.37 : W * 0.5;
+      const charY = state.aspectRatio === '16:9' ? H * 0.62 : H * 0.57;
+      const charScale = state.aspectRatio === '16:9' ? H / 660 : W / 560;
+      drawGraphicNovelCharacter(ctx, charX, charY, charScale, pal, scene.expression, lw, state.currentTime, energy);
+
+      // 3. Foreground Story Props (Desk, Sketchbook, Coffee, or Studio Boom Mic)
+      drawForegroundProps(ctx, W, H, pal, scene.setting, lw);
+
+      ctx.restore();
+
+      // 4. Subtle Paper Grain & Vignette
+      drawPaperVignette(ctx, W, H, pal);
+
+      // 5. Clean Graphic-Novel Panel Border (Zero text, zero subtitles)
+      if (showFrame) {
+        const margin = 16;
+        ctx.strokeStyle = pal.ink;
+        ctx.lineWidth = lw * 2.2;
+        ctx.strokeRect(margin, margin, W - margin * 2, H - margin * 2);
+        ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(margin + 4, margin + 4, W - (margin + 4) * 2, H - (margin + 4) * 2);
+      }
+
+      // 6. Smooth Scene Crossfade
+      if (localProgress < 0.07) {
+        const alpha = 1 - (localProgress / 0.07);
+        ctx.fillStyle = `rgba(11, 13, 18, ${alpha * 0.7})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      ctx.restore();
+    }
+
+    function inkRect(ctx, x, y, w, h, fill, inkColor, lw) {
+      ctx.fillStyle = fill;
+      ctx.fillRect(x, y, w, h);
+      if (lw > 0) {
+        ctx.strokeStyle = inkColor;
+        ctx.lineWidth = lw;
+        ctx.strokeRect(x, y, w, h);
+      }
+    }
+
+    function drawStoryBackground(ctx, W, H, pal, setting, lw, time) {
+      // Twilight Rooftop Exterior Skyline
+      if (setting === 'rooftop') {
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+        skyGrad.addColorStop(0, '#1e2742');
+        skyGrad.addColorStop(0.55, '#4b456b');
+        skyGrad.addColorStop(1, '#d98a5f');
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Crescent Moon & Stars
+        ctx.fillStyle = '#fff5db';
+        ctx.beginPath();
+        ctx.arc(W * 0.78, H * 0.2, 26, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#252e4a';
+        ctx.beginPath();
+        ctx.arc(W * 0.795, H * 0.185, 22, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Distant City Silhouettes
+        const towers = [0.28, 0.44, 0.34, 0.52, 0.38, 0.48, 0.31, 0.42];
+        const tW = W / towers.length;
+        towers.forEach((th, i) => {
+          const tx = i * tW;
+          const ty = H * 0.85 - H * th;
+          inkRect(ctx, tx, ty, tW + 2, H * th, '#181c2b', pal.ink, lw * 0.9);
+          ctx.fillStyle = '#f5c27a';
+          for (let wy = ty + 18; wy < H * 0.76; wy += 28) {
+            if ((i + Math.floor(wy)) % 3 === 0) {
+              ctx.fillRect(tx + tW * 0.28, wy, 5, 8);
+              ctx.fillRect(tx + tW * 0.62, wy + 10, 5, 8);
+            }
+          }
+        });
+
+        // Rooftop Safety Railing
+        ctx.strokeStyle = pal.ink;
+        ctx.lineWidth = lw * 1.4;
+        ctx.beginPath();
+        ctx.moveTo(0, H * 0.76);
+        ctx.lineTo(W, H * 0.76);
+        ctx.stroke();
+        for (let rx = 30; rx < W; rx += 75) {
+          ctx.beginPath();
+          ctx.moveTo(rx, H * 0.76);
+          ctx.lineTo(rx, H * 0.88);
+          ctx.stroke();
+        }
+        return;
+      }
+
+      // Midnight Train Cabin Interior
+      if (setting === 'midnight-train') {
+        const cabinGrad = ctx.createLinearGradient(0, 0, 0, H);
+        cabinGrad.addColorStop(0, '#1a2234');
+        cabinGrad.addColorStop(1, '#10141f');
+        ctx.fillStyle = cabinGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Panoramic Train Window with Passing Night Lights
+        const winX = W * 0.08;
+        const winY = H * 0.12;
+        const winW = W * 0.84;
+        const winH = H * 0.54;
+        inkRect(ctx, winX, winY, winW, winH, '#0d1526', pal.ink, lw * 1.4);
+
+        // Moving night landscape & streetlamp streaks
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(winX, winY, winW, winH);
+        ctx.clip();
+
+        ctx.fillStyle = '#152038';
+        ctx.beginPath();
+        ctx.moveTo(winX, winY + winH);
+        for (let mx = 0; mx <= winW + 80; mx += 80) {
+          const hill = Math.sin((mx + time * 120) * 0.012) * 35 + 75;
+          ctx.lineTo(winX + mx, winY + winH - hill);
+        }
+        ctx.lineTo(winX + winW, winY + winH);
+        ctx.closePath();
+        ctx.fill();
+
+        for (let l = 0; l < 6; l++) {
+          const lx = winX + winW - (((time * 420) + l * 230) % (winW + 180));
+          const ly = winY + winH * 0.58 + (l % 2) * 18;
+          ctx.strokeStyle = 'rgba(245, 185, 135, 0.75)';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(lx, ly);
+          ctx.lineTo(lx + 65, ly);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Cabin Pillar Divider & Luggage Rack
+        inkRect(ctx, W * 0.56, winY - 8, 26, winH + 16, '#273147', pal.ink, lw * 1.2);
+        inkRect(ctx, winX, winY - 18, winW, 12, '#3b4763', pal.ink, lw);
+        return;
+      }
+
+      // Interior Backgrounds: Study & Bookshelves, Rainy City Window, Creator Studio Mic
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+      bgGrad.addColorStop(0, pal.bgTop);
+      bgGrad.addColorStop(1, pal.bgBottom);
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = pal.wall;
+      ctx.fillRect(0, 0, W, H * 0.82);
+
+      // Acoustic Panels for Creator Studio Mic setting
+      if (setting === 'studio-desk') {
+        ctx.fillStyle = '#202536';
+        for (let px = W * 0.06; px < W * 0.52; px += 72) {
+          for (let py = H * 0.14; py < H * 0.62; py += 72) {
+            inkRect(ctx, px, py, 58, 58, '#1e2333', pal.ink, lw * 0.7);
+          }
+        }
+      }
+
+      ctx.strokeStyle = pal.ink;
+      ctx.lineWidth = lw * 0.75;
+      ctx.beginPath();
+      ctx.moveTo(0, H * 0.78);
+      ctx.lineTo(W, H * 0.78);
+      ctx.stroke();
+
+      // Story Window
+      const winW = state.aspectRatio === '16:9' ? W * 0.34 : W * 0.56;
+      const winH = H * 0.48;
+      const winX = state.aspectRatio === '16:9' ? W * 0.58 : W * 0.22;
+      const winY = H * 0.12;
+
+      // Cel-shaded light shaft
+      ctx.fillStyle = pal.paperTint;
+      ctx.beginPath();
+      ctx.moveTo(winX, winY);
+      ctx.lineTo(winX - W * 0.28, H * 0.85);
+      ctx.lineTo(winX + winW, H * 0.85);
+      ctx.lineTo(winX + winW, winY + winH);
+      ctx.closePath();
+      ctx.fill();
+
+      const skyGrad = ctx.createLinearGradient(winX, winY, winX, winY + winH);
+      skyGrad.addColorStop(0, pal.windowSky);
+      skyGrad.addColorStop(1, pal.windowGlow);
+      inkRect(ctx, winX, winY, winW, winH, skyGrad, pal.ink, lw * 1.2);
+
+      // Skyline buildings outside window
+      ctx.fillStyle = pal.wallShadow;
+      const buildings = [0.14, 0.29, 0.19, 0.35, 0.24, 0.16];
+      const bW = winW / buildings.length;
+      buildings.forEach((bh, idx) => {
+        const bx = winX + idx * bW;
+        const by = winY + winH - winH * bh;
+        ctx.fillRect(bx, by, bW + 1, winH * bh);
+        ctx.fillStyle = pal.windowGlow;
+        if (idx % 2 === 0) {
+          ctx.fillRect(bx + bW * 0.3, by + 10, 4, 5);
+          ctx.fillRect(bx + bW * 0.6, by + 22, 4, 5);
+        }
+        ctx.fillStyle = pal.wallShadow;
+      });
+
+      if (setting === 'window-rain') {
+        ctx.strokeStyle = 'rgba(255,255,255,0.32)';
+        ctx.lineWidth = 1.3;
+        for (let r = 0; r < 22; r++) {
+          const rx = winX + ((r * 37 + time * 45) % winW);
+          const ry = winY + ((r * 53 + time * 210) % (winH - 18));
+          ctx.beginPath();
+          ctx.moveTo(rx, ry);
+          ctx.lineTo(rx - 4, ry + 14);
+          ctx.stroke();
+        }
+      }
+
+      // Window Mullions
+      ctx.strokeStyle = pal.ink;
+      ctx.lineWidth = lw;
+      ctx.strokeRect(winX - 6, winY - 6, winW + 12, winH + 12);
+      ctx.beginPath();
+      ctx.moveTo(winX + winW / 2, winY);
+      ctx.lineTo(winX + winW / 2, winY + winH);
+      ctx.moveTo(winX, winY + winH * 0.52);
+      ctx.lineTo(winX + winW, winY + winH * 0.52);
+      ctx.stroke();
+
+      // Study Bookshelves
+      if (setting === 'study') {
+        const shelfX = W * 0.05;
+        const shelfY = H * 0.16;
+        const shelfW = state.aspectRatio === '16:9' ? W * 0.18 : W * 0.24;
+        inkRect(ctx, shelfX, shelfY, shelfW, 10, pal.wood, pal.ink, lw);
+        inkRect(ctx, shelfX, shelfY + 115, shelfW, 10, pal.wood, pal.ink, lw);
+
+        const bookColors = ['#8c3b32', '#3d5a6c', '#c28b4e', '#4c6352', '#6e475b', '#b55d3d'];
+        let bx = shelfX + 8;
+        for (let b = 0; b < 7; b++) {
+          const bw = 13 + (b % 3) * 4;
+          const bh = 68 + (b % 4) * 7;
+          if (bx + bw < shelfX + shelfW - 6) {
+            inkRect(ctx, bx, shelfY - bh, bw, bh, bookColors[b % bookColors.length], pal.ink, lw * 0.85);
+            ctx.fillStyle = 'rgba(255,255,255,0.22)';
+            ctx.fillRect(bx + 2, shelfY - bh + 12, bw - 4, 4);
+            bx += bw + 2;
+          }
+        }
+      }
+    }
+
+    function drawGraphicNovelCharacter(ctx, cx, cy, scale, pal, expression, lw, time, audioEnergy) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(scale, scale);
+
+      const breatheY = Math.sin(time * 2.2) * 3.5;
+      const headTilt = Math.sin(time * 1.4) * 0.025 + (audioEnergy * 0.02);
+
+      ctx.save();
+      ctx.translate(0, breatheY);
+
+      // Tailored Coat
+      ctx.fillStyle = pal.coatBase;
+      ctx.beginPath();
+      ctx.moveTo(-145, 240);
+      ctx.bezierCurveTo(-142, 115, -105, 78, -48, 66);
+      ctx.lineTo(48, 66);
+      ctx.bezierCurveTo(105, 78, 142, 115, 145, 240);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = pal.coatShadow;
+      ctx.beginPath();
+      ctx.moveTo(12, 66);
+      ctx.lineTo(48, 66);
+      ctx.bezierCurveTo(105, 78, 142, 115, 145, 240);
+      ctx.lineTo(25, 240);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = pal.ink;
+      ctx.lineWidth = lw * 1.25;
+      ctx.beginPath();
+      ctx.moveTo(-145, 240);
+      ctx.bezierCurveTo(-142, 115, -105, 78, -48, 66);
+      ctx.lineTo(48, 66);
+      ctx.bezierCurveTo(105, 78, 142, 115, 145, 240);
+      ctx.stroke();
+
+      // Shirt & Lapels
+      ctx.fillStyle = pal.shirt;
+      ctx.beginPath();
+      ctx.moveTo(-36, 66);
+      ctx.lineTo(0, 165);
+      ctx.lineTo(36, 66);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = pal.coatBase;
+      ctx.beginPath();
+      ctx.moveTo(-48, 66);
+      ctx.lineTo(-22, 142);
+      ctx.lineTo(0, 165);
+      ctx.lineTo(-34, 66);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = pal.coatShadow;
+      ctx.beginPath();
+      ctx.moveTo(48, 66);
+      ctx.lineTo(22, 142);
+      ctx.lineTo(0, 165);
+      ctx.lineTo(34, 66);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Neck
+      ctx.fillStyle = pal.skinBase;
+      ctx.beginPath();
+      ctx.moveTo(-24, 15);
+      ctx.lineTo(-28, 76);
+      ctx.lineTo(0, 92);
+      ctx.lineTo(28, 76);
+      ctx.lineTo(24, 15);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = pal.skinShadow;
+      ctx.beginPath();
+      ctx.moveTo(-24, 18);
+      ctx.lineTo(24, 18);
+      ctx.lineTo(26, 48);
+      ctx.quadraticCurveTo(0, 56, -25, 44);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = pal.ink;
+      ctx.lineWidth = lw;
+      ctx.beginPath();
+      ctx.moveTo(-24, 22);
+      ctx.lineTo(-28, 76);
+      ctx.moveTo(24, 22);
+      ctx.lineTo(28, 76);
+      ctx.stroke();
+
+      // Head
+      ctx.save();
+      ctx.rotate(headTilt);
+
+      ctx.fillStyle = pal.hair;
+      ctx.beginPath();
+      ctx.ellipse(0, -68, 64, 72, 0, Math.PI * 0.85, Math.PI * 2.15);
+      ctx.fill();
+
+      ctx.fillStyle = pal.skinBase;
+      ctx.beginPath();
+      ctx.moveTo(-54, -75);
+      ctx.bezierCurveTo(-56, -28, -46, 2, -22, 22);
+      ctx.quadraticCurveTo(0, 34, 22, 22);
+      ctx.bezierCurveTo(46, 2, 56, -28, 54, -75);
+      ctx.bezierCurveTo(54, -120, -54, -120, -54, -75);
+      ctx.closePath();
+      ctx.fill();
+
+      // Cel-shaded face contour
+      ctx.fillStyle = pal.skinShadow;
+      ctx.beginPath();
+      ctx.moveTo(16, -95);
+      ctx.bezierCurveTo(38, -75, 44, -25, 22, 20);
+      ctx.quadraticCurveTo(6, 30, -2, 29);
+      ctx.quadraticCurveTo(18, 12, 22, -22);
+      ctx.bezierCurveTo(25, -52, 22, -78, 16, -95);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = pal.skinHighlight;
+      ctx.beginPath();
+      ctx.ellipse(-22, -34, 11, 18, -0.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = pal.ink;
+      ctx.lineWidth = lw * 1.15;
+      ctx.beginPath();
+      ctx.moveTo(-54, -75);
+      ctx.bezierCurveTo(-56, -28, -46, 2, -22, 22);
+      ctx.quadraticCurveTo(0, 34, 22, 22);
+      ctx.bezierCurveTo(46, 2, 56, -28, 54, -75);
+      ctx.stroke();
+
+      [-55, 55].forEach((ex, sideIdx) => {
+        ctx.fillStyle = sideIdx === 1 ? pal.skinShadow : pal.skinBase;
+        ctx.beginPath();
+        ctx.ellipse(ex, -46, 7, 15, sideIdx === 0 ? -0.12 : 0.12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      // Eyes & Expressive Eyebrows
+      const blinkCycle = time % 3.8;
+      const isBlinking = blinkCycle > 3.66;
+      const browLift = expression === 'inspired' ? -5 : (expression === 'determined' ? 3 : -1);
+      const browAngle = expression === 'determined' ? 0.18 : (expression === 'warm-smile' ? -0.08 : 0.04);
+
+      [-22, 22].forEach((eyeX, i) => {
+        const dir = i === 0 ? 1 : -1;
+        ctx.save();
+        ctx.translate(eyeX, -66 + browLift);
+        ctx.rotate(dir * browAngle);
+        ctx.strokeStyle = pal.ink;
+        ctx.lineWidth = lw * 1.6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-13, 2);
+        ctx.quadraticCurveTo(0, -3, 13, 1);
+        ctx.stroke();
+        ctx.restore();
+
+        if (isBlinking) {
+          ctx.strokeStyle = pal.ink;
+          ctx.lineWidth = lw * 1.2;
+          ctx.beginPath();
+          ctx.moveTo(eyeX - 11, -50);
+          ctx.quadraticCurveTo(eyeX, -46, eyeX + 11, -50);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = '#f8fafc';
+          ctx.beginPath();
+          ctx.ellipse(eyeX, -51, 11, 6.2, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#3b2f2f';
+          ctx.beginPath();
+          ctx.arc(eyeX + 1.5, -51, 4.6, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(eyeX + 3, -52.5, 1.6, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = pal.ink;
+          ctx.lineWidth = lw * 1.35;
+          ctx.beginPath();
+          ctx.moveTo(eyeX - 12, -50);
+          ctx.quadraticCurveTo(eyeX, -58, eyeX + 12, -50);
+          ctx.stroke();
+        }
+      });
+
+      // Nose
+      ctx.fillStyle = pal.skinShadow;
+      ctx.beginPath();
+      ctx.moveTo(0, -52);
+      ctx.lineTo(6, -24);
+      ctx.lineTo(0, -21);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = pal.ink;
+      ctx.lineWidth = lw * 0.95;
+      ctx.beginPath();
+      ctx.moveTo(-1, -48);
+      ctx.lineTo(-4, -24);
+      ctx.quadraticCurveTo(0, -21, 5, -23);
+      ctx.stroke();
+
+      // Audio-Synced Lip-Sync Mouth
+      const mouthOpen = Math.min(11, audioEnergy * 14);
+      const smileCurve = expression === 'warm-smile' ? 6 : (expression === 'inspired' ? 3 : 1);
+
+      ctx.strokeStyle = pal.ink;
+      ctx.lineWidth = lw * 1.15;
+      if (mouthOpen > 1.8) {
+        ctx.fillStyle = '#59272b';
+        ctx.beginPath();
+        ctx.moveTo(-14, -4);
+        ctx.quadraticCurveTo(0, -6 + smileCurve * 0.3, 14, -4);
+        ctx.quadraticCurveTo(0, -4 + mouthOpen + smileCurve, -14, -4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(-14, -4);
+        ctx.quadraticCurveTo(0, -4 + smileCurve, 14, -4);
+        ctx.stroke();
+      }
+
+      // Hair Front Locks
+      ctx.fillStyle = pal.hair;
+      ctx.beginPath();
+      ctx.moveTo(-58, -68);
+      ctx.bezierCurveTo(-64, -125, -20, -146, 26, -135);
+      ctx.bezierCurveTo(62, -126, 65, -88, 56, -65);
+      ctx.bezierCurveTo(48, -92, 32, -104, 12, -98);
+      ctx.bezierCurveTo(-6, -92, -24, -105, -42, -84);
+      ctx.quadraticCurveTo(-52, -74, -58, -68);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = pal.ink;
+      ctx.lineWidth = lw * 1.2;
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-32, -118);
+      ctx.quadraticCurveTo(-5, -126, 20, -114);
+      ctx.stroke();
+
+      ctx.restore();
+      ctx.restore();
+      ctx.restore();
+    }
+
+    function drawForegroundProps(ctx, W, H, pal, setting, lw) {
+      const deskY = H * 0.85;
+      inkRect(ctx, -20, deskY, W + 40, H - deskY + 20, pal.woodDark, pal.ink, lw * 1.2);
+      ctx.fillStyle = pal.wood;
+      ctx.fillRect(0, deskY, W, 10);
+
+      // Creator Studio Boom Microphone Prop
+      if (setting === 'studio-desk') {
+        const micX = W * 0.56;
+        const micY = deskY - 95;
+        ctx.strokeStyle = pal.ink;
+        ctx.lineWidth = lw * 2;
+        ctx.beginPath();
+        ctx.moveTo(W * 0.72, deskY);
+        ctx.lineTo(W * 0.68, deskY - 125);
+        ctx.lineTo(micX, micY);
+        ctx.stroke();
+
+        inkRect(ctx, micX - 14, micY - 22, 28, 44, '#334155', pal.ink, lw * 1.1);
+        inkRect(ctx, micX - 11, micY - 18, 22, 22, '#94a3b8', pal.ink, lw * 0.8);
+      }
+
+      // Sketchbook & Pen
+      const nbX = W * 0.66;
+      const nbY = deskY - 8;
+      inkRect(ctx, nbX, nbY, 130, 14, '#e8dfd1', pal.ink, lw);
+      inkRect(ctx, nbX - 4, nbY + 12, 138, 8, pal.accent, pal.ink, lw);
+
+      // Coffee Cup
+      const cupX = W * 0.14;
+      const cupY = deskY - 36;
+      inkRect(ctx, cupX, cupY, 32, 36, pal.shirt, pal.ink, lw);
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cupX + 10, cupY - 8);
+      ctx.quadraticCurveTo(cupX + 4, cupY - 22, cupX + 14, cupY - 34);
+      ctx.stroke();
+    }
+
+    function drawPaperVignette(ctx, W, H, pal) {
+      const vig = ctx.createRadialGradient(W / 2, H / 2, W * 0.28, W / 2, H / 2, W * 0.72);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, 'rgba(0,0,0,0.34)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = pal.paperTint;
+      for (let gx = 24; gx < 220; gx += 12) {
+        for (let gy = 24; gy < 140; gy += 12) {
+          ctx.beginPath();
+          ctx.arc(gx, gy, 1.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // --- UNLIMITED VIDEO + AUDIO CHUNKED STREAM EXPORT ---
+    let activeRecorder = null;
+
+    function cancelVideoExport() {
+      state.exportCancelled = true;
+      if (activeRecorder && activeRecorder.state !== 'inactive') {
+        activeRecorder.stop();
+      }
+      if (state.hasAudioTrack) audioPlayer.pause();
+      state.isExporting = false;
+      const modal = document.getElementById('exportModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function startVideoExport() {
+      if (state.isExporting) return;
+      state.isExporting = true;
+      state.exportCancelled = false;
+
+      const modal = document.getElementById('exportModal');
+      const bar = document.getElementById('exportProgressBar');
+      const statusText = document.getElementById('exportStatusText');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      bar.style.width = '0%';
+
+      pausePlayback();
+      state.currentTime = 0;
+
+      try {
+        ensureAudioGraph();
+        const videoStream = canvas.captureStream(30);
+        const combinedTracks = [...videoStream.getVideoTracks()];
+        if (state.hasAudioTrack && mediaDestNode) {
+          combinedTracks.push(...mediaDestNode.stream.getAudioTracks());
+          audioPlayer.currentTime = 0;
+          audioPlayer.play().catch(() => {});
+        }
+        const combinedStream = new MediaStream(combinedTracks);
+
+        const chunks = [];
+        const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+          ? 'video/webm;codecs=vp9'
+          : 'video/webm';
+
+        const recorder = new MediaRecorder(combinedStream, { mimeType });
+        activeRecorder = recorder;
+
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+
+        recorder.onstop = () => {
+          if (state.hasAudioTrack) audioPlayer.pause();
+          if (!state.exportCancelled && chunks.length > 0) {
+            const blob = new Blob(chunks, { type: 'video/webm' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `InkFrame-RjGroup-CleanVideo-${Date.now()}.webm`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+          }
+          state.isExporting = false;
+          activeRecorder = null;
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        };
+
+        // Chunk every 1000ms for unlimited video length stability
+        recorder.start(1000);
+
+        const total = getTotalDuration();
+        const fps = 30;
+        const dt = 1 / fps;
+
+        const renderStep = () => {
+          if (state.exportCancelled) return;
+          if (state.currentTime >= total) {
+            bar.style.width = '100%';
+            statusText.textContent = 'Finalizing clean video file...';
+            setTimeout(() => {
+              if (recorder.state !== 'inactive') recorder.stop();
+            }, 250);
+            return;
+          }
+
+          renderCurrentFrame();
+          updateTimelineUI();
+          const pct = Math.min(99, Math.round((state.currentTime / total) * 100));
+          bar.style.width = `${pct}%`;
+          statusText.textContent = `Rendering Clean Panels (${formatTime(state.currentTime)} / ${formatTime(total)})... ${pct}%`;
+
+          state.currentTime += dt;
+          setTimeout(renderStep, 1000 / fps);
+        };
+
+        renderStep();
+      } catch (err) {
+        state.isExporting = false;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+  </script>
+</body>
+</html>
